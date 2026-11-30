@@ -1,0 +1,184 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+struct Passenger {
+    int id;
+    char name[50];
+    int age;
+    char gender[10];
+    char source[30];
+    char destination[30];
+};
+
+void addPassenger() {
+    FILE *fp = fopen("passengers.dat", "ab");
+    struct Passenger p;
+
+    printf("\nEnter Passenger ID: ");
+    scanf("%d", &p.id);
+
+    printf("Enter Name: ");
+    scanf(" %[^\n]", p.name);
+
+    printf("Enter Age: ");
+    scanf("%d", &p.age);
+
+    printf("Enter Gender: ");
+    scanf("%s", p.gender);
+
+    printf("Enter Source Station: ");
+    scanf("%s", p.source);
+
+    printf("Enter Destination Station: ");
+    scanf("%s", p.destination);
+
+    fwrite(&p, sizeof(p), 1, fp);
+    fclose(fp);
+
+    printf("\nPassenger Record Added Successfully!\n");
+}
+
+void viewPassengers() {
+    FILE *fp = fopen("passengers.dat", "rb");
+    struct Passenger p;
+
+    printf("\n===== Passenger Records =====\n");
+
+    while (fread(&p, sizeof(p), 1, fp)) {
+        printf("\nID: %d", p.id);
+        printf("\nName: %s", p.name);
+        printf("\nAge: %d", p.age);
+        printf("\nGender: %s", p.gender);
+        printf("\nSource: %s", p.source);
+        printf("\nDestination: %s\n", p.destination);
+    }
+
+    fclose(fp);
+}
+
+void searchPassenger() {
+    FILE *fp = fopen("passengers.dat", "rb");
+    struct Passenger p;
+    int id, found = 0;
+
+    printf("Enter Passenger ID to Search: ");
+    scanf("%d", &id);
+
+    while (fread(&p, sizeof(p), 1, fp)) {
+        if (p.id == id) {
+            found = 1;
+            printf("\nPassenger Found!");
+            printf("\nName: %s", p.name);
+            printf("\nAge: %d", p.age);
+            printf("\nGender: %s", p.gender);
+            printf("\nSource: %s", p.source);
+            printf("\nDestination: %s\n", p.destination);
+            break;
+        }
+    }
+
+    if (!found)
+        printf("\nPassenger Not Found!\n");
+
+    fclose(fp);
+}
+
+void deletePassenger() {
+    FILE *fp = fopen("passengers.dat", "rb");
+    FILE *temp = fopen("temp.dat", "wb");
+
+    struct Passenger p;
+    int id, found = 0;
+
+    printf("Enter Passenger ID to Delete: ");
+    scanf("%d", &id);
+
+    while (fread(&p, sizeof(p), 1, fp)) {
+        if (p.id == id) {
+            found = 1;
+        } else {
+            fwrite(&p, sizeof(p), 1, temp);
+        }
+    }
+
+    fclose(fp);
+    fclose(temp);
+
+    remove("passengers.dat");
+    rename("temp.dat", "passengers.dat");
+
+    if (found)
+        printf("\nRecord Deleted Successfully!\n");
+    else
+        printf("\nPassenger Not Found!\n");
+}
+
+void updatePassenger() {
+    FILE *fp = fopen("passengers.dat", "rb+");
+    struct Passenger p;
+    int id, found = 0;
+
+    printf("Enter Passenger ID to Update: ");
+    scanf("%d", &id);
+
+    while (fread(&p, sizeof(p), 1, fp)) {
+        if (p.id == id) {
+            found = 1;
+
+            printf("Enter New Name: ");
+            scanf(" %[^\n]", p.name);
+
+            printf("Enter New Age: ");
+            scanf("%d", &p.age);
+
+            printf("Enter New Gender: ");
+            scanf("%s", p.gender);
+
+            printf("Enter New Source: ");
+            scanf("%s", p.source);
+
+            printf("Enter New Destination: ");
+            scanf("%s", p.destination);
+
+            fseek(fp, -sizeof(p), SEEK_CUR);
+            fwrite(&p, sizeof(p), 1, fp);
+
+            printf("\nRecord Updated Successfully!\n");
+            break;
+        }
+    }
+
+    if (!found)
+        printf("\nPassenger Not Found!\n");
+
+    fclose(fp);
+}
+
+int main() {
+    int choice;
+
+    do {
+        printf("\n\n===== Railway Passenger Record Management =====");
+        printf("\n1. Add Passenger");
+        printf("\n2. View Passengers");
+        printf("\n3. Search Passenger");
+        printf("\n4. Update Passenger");
+        printf("\n5. Delete Passenger");
+        printf("\n6. Exit");
+        printf("\nEnter Choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1: addPassenger(); break;
+            case 2: viewPassengers(); break;
+            case 3: searchPassenger(); break;
+            case 4: updatePassenger(); break;
+            case 5: deletePassenger(); break;
+            case 6: printf("\nThank You!\n"); break;
+            default: printf("\nInvalid Choice!");
+        }
+    } while(choice != 6);
+
+    return 0;
+}
